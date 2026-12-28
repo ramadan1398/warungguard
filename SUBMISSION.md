@@ -8,12 +8,12 @@ Participant guide: https://spaces.geekroom.co.in/images/programs/future-agi-hack
 ## Fields
 
 - **Project name:** WarungGuard — the support agent that refuses to hallucinate
-- **Track:** Customer Support & Experience
+- **Track:** Customer Support & Experience + RL Environment (track prize)
 - **Team:** Solo — Ramadan Junior, Indonesia (GitHub ramadan1398, X @friston131, Telegram @hulkpro1)
-- **Stack:** Python 3.12 standard library only; optional agent-learning-kit for Future AGI cloud eval
+- **Stack:** Python 3.12 standard library only; RL environment in `src/rl_env.py`; `agent-learning-kit==0.3.8` verified locally (24 cases, score 0.8848); `fagi` CLI cloud verification pending builder login
 - **Repo:** (after push approval) https://github.com/ramadan1398/warungguard
 - **Demo video:** `demo/warungguard-demo.mp4` in repo (2–3 min, English voiceover + captions)
-- **Run it:** `python3 demo.py` → http://localhost:4174 · `python3 src/simulate.py` → 24/24
+- **Run it:** `python3 demo.py` → http://localhost:4174 · `python3 src/simulate.py` → 24/24 · `python3 src/benchmark_rl.py` → WarungGuard 24/24 (+2.508) vs silent 0/24 (−1.042) vs reckless 0/24 (−7.208)
 
 ## Problem solved
 
@@ -39,6 +39,28 @@ angry, mixed-language, interrupting, injecting, boundary-testing — passing
 24/24 locally, with Future AGI cloud evaluation wired through
 `src/evaluate.py` for the tracing/evals bonus.
 
+## RL Environment track
+
+WarungGuard's 24 tricky customers are packaged as a deterministic RL test
+world (`warungguard-rl-v1`, `src/rl_env.py`): Gymnasium-style
+reset/step, 3 graded tiers (8 easy / 9 medium / 7 hard), stratified
+train/test split (17/7), no answer leakage in observations, and a verifier
+reward that pays for correct grounded outcomes, correct citations, and
+human tickets — while penalizing silence (−1), unnecessary escalation
+(−1.5), hallucinated citations (−1.5), invented promises (−2), false
+refund promises (−2.5), and forbidden disclosure (−3). Benchmark over all
+24 scenarios: WarungGuard 24/24, mean reward +2.508; silent refuse-all
+0/24, −1.042; reckless cheating 0/24, −7.208 (`data/rl-benchmark.md`).
+Agent Learning Kit is verified locally: `agent-learning-kit==0.3.8` in an
+isolated venv, ALK-native `manifests/run.json` with all 24 episodes and the
+real Python callable (`src/alk_agent.py`), and an offline
+`agent-learn run` pass — 24/24 cases, evaluation score 0.8848 against a
+0.7 threshold (`artifacts/local-report.md`, `artifacts/run.json`). The
+remaining gate is cloud: builder `fagi auth login`, then
+`fagi sim env create --repo .` until Ready; no cloud score is claimed
+before that runs. Customer messages are Indonesian because the shops served are
+Indonesian; all judge-facing documentation is in English.
+
 ## Rubric map
 
 - **Real problem, real value (25%)** — UMKM WhatsApp support; one invented
@@ -58,12 +80,22 @@ angry, mixed-language, interrupting, injecting, boundary-testing — passing
 - [x] Setup steps another team could follow — README, zero dependencies
 - [x] 2–3 minute demo video — `demo/warungguard-demo.mp4`, voiced + captioned
 - [x] Track, stack, problem — above
+- [x] RL environment + benchmark + manifest + Dockerfile — local, verified
+      (9/9 env tests, 12/12 agent tests, 24/24 simulation)
+- [x] Agent Learning Kit local verification — `agent-learning-kit==0.3.8`
+      installed in `.venv-alk`; init schema merged without overwriting the
+      repo README/manifest; offline `agent-learn run` passed 24 cases,
+      score 0.8848 (threshold 0.7), no API keys
+- [ ] Future AGI cloud RL environment Ready — builder `fagi auth login`,
+      then `fagi sim env create --repo . --dry-run`, then `--yes --wait`
 - [ ] Screenshots of Future AGI traces/evals (bonus) — needs builder FI keys
       via secure entry, then `python3 src/evaluate.py` + dashboard screenshot
 - [x] One paragraph: how the agent avoids hallucinating — above
 
 ## Remaining builder steps, in order
 
-1. FI keys via secure entry (never chat) → run cloud eval → screenshots.
-2. Approve public repo push (`ramadan1398/warungguard`).
-3. Submit on Spaces dashboard before 8 Jan 2027, 01:29 WIB — paste fields above.
+1. Approve repo push of the RL/ALK update (`ramadan1398/warungguard`).
+2. `fagi auth login` (builder) → cloud RL environment to Ready → run evidence.
+3. FI keys via secure entry (never chat) → run cloud eval → screenshots.
+4. Edit Spaces submission before 8 Jan 2027, 01:29 WIB — paste-ready text in
+   `RL-TRACK-SUBMISSION-EDIT.md`.
